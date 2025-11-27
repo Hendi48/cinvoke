@@ -28,14 +28,6 @@ my $RANLIB;
 my $DYNCFLAGS;
 my $LIBDL;
 
-# Solaris has an issue whereby all object files,
-# even those compiled in static libraries, must
-# have -fpic set if they will eventually be linked
-# by shared libraries
-if ($SOLARIS || $platform --eq "ARM_UNIX") {
-	$CFLAGS .= " -fpic";
-}
-
 # Linux and OSX have libdl, *BSD doesn't
 if ($LINUX || $platform =~ m/_OSX$/) {
 	$LIBDL = '-ldl';
@@ -53,6 +45,7 @@ if ($platform =~ m/_OSX$/) {
 	$BUILDSTATIC = 'libtool -static -o';
 	$RANLIB = 'echo';
 } else {
+	$CFLAGS .= " -fpic";
 	$DYNEXT = 'so';
 	$JNIDYNEXT = 'so';
 	my $jni_include_dir = find_jni();
@@ -70,8 +63,6 @@ if ($platform =~ m/_OSX$/) {
 		$CXXBUILDSHARED = $TOOLCHAIN_PREFIX . $CXXBUILDSHARED;
 		$GCC = $TOOLCHAIN_PREFIX . $GCC;
 	}
-	if ($SOLARIS) { $DYNCFLAGS = ''; }
-	else { $DYNCFLAGS = '-fpic'; }
 	$BUILDSTATIC = 'rm -f $(TARGET) && ar rs';
 	$RANLIB = 'ranlib';
 }
@@ -101,7 +92,7 @@ sub find_jni {
 
 sub determine_platform {
 	my $processor;
-	
+
 	my $gccout = `"$TOOLCHAIN_PREFIX"gcc -dumpmachine`;
 	if ($? != 0) { die "error executing gcc -dumpmachine: $!"; }
 	if ($gccout =~ m/i[3456]86/) {
