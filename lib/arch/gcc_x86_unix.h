@@ -110,4 +110,6 @@ typedef long long cinv_int64_t;
 
 #define ARCH_CLAMP_NONFIRST_STRUCTALIGN 0
 
+#define ARCH_STACK_DOUBLE_LONG_ALIGNMENT 0
+
 #endif

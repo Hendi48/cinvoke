@@ -82,6 +82,9 @@ typedef enum _cinv_callconv_t {
 #ifdef ARCH_GCC_SPARC_UNIX
 #include "arch/gcc_sparc_unix.h"
 #endif
+#ifdef ARCH_GCC_ARM_UNIX
+#include "arch/gcc_arm_unix.h"
+#endif
 #ifndef CINVOKE_BUILD
 #include "cinvoke-archspec.h"
 #endif

@@ -187,4 +187,8 @@ typedef long long cinv_int64_t;
 // this is OSX/PPC
 #define ARCH_CLAMP_NONFIRST_STRUCTALIGN 0
 
+// TODO: On architectures like ARM, doubles and longs are always
+// aligned to offsets that are a multiple of 8 on the stack.
+#define ARCH_STACK_DOUBLE_LONG_ALIGNMENT 0
+
 #endif

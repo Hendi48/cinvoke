@@ -32,7 +32,7 @@ my $LIBDL;
 # even those compiled in static libraries, must
 # have -fpic set if they will eventually be linked
 # by shared libraries
-if ($SOLARIS) {
+if ($SOLARIS || $platform --eq "ARM_UNIX") {
 	$CFLAGS .= " -fpic";
 }
 
@@ -112,6 +112,8 @@ sub determine_platform {
 		$processor = 'PPC';
 	} elsif ($gccout =~ m/sparc/) {
 		$processor = 'SPARC';
+	} elsif ($gccout =~ m/arm/) {
+		$processor = 'ARM';
 	} else {
 		die "unrecognized architecture $gccout";
 	}

@@ -297,6 +297,12 @@ CInvFunction *cinv_function_create(CInvContext *context,
 				continue;
 #endif
 
+#if ARCH_STACK_DOUBLE_LONG_ALIGNMENT
+			if (function->parmstacksizes[index] == 8 && (function->stacksize & 4)) {
+				function->parmstacksizes[index - 1] += 4;
+				function->stacksize += 4;
+			}
+#endif
 			function->stacksize += function->parmstacksizes[index];
 
 			if (function->stacksize < 0) {
@@ -310,6 +316,12 @@ CInvFunction *cinv_function_create(CInvContext *context,
 				return NULL;
 			}
 		}
+		// NOTE: x86-64 needs 16 bytes stack alignment, that seems to be ignored by this library too...
+#if ARCH_STACK_DOUBLE_LONG_ALIGNMENT
+		if (function->stacksize & 4) {
+			function->stacksize += 4;
+		}
+#endif
 	}
 
 	context_clear_error(context);
@@ -397,6 +409,15 @@ cinv_status_t cinv_function_invoke(CInvContext *context,
 #if !ARCH_STACK_GROWS_DOWN
 			stackptr -= len;
 #endif
+/*#if ARCH_STACK_DOUBLE_LONG_ALIGNMENT
+			if (function->parmstacksizes[i] == 8 && ((size_t) stackptr & 4)) {
+	#if ARCH_STACK_GROWS_DOWN
+				stackptr += 4;
+	#else
+				stackptr -= 4;
+	#endif
+			}
+#endif*/
 #if ARCH_BIG_ENDIAN
 			MEMZERO_MACRO(stackptr, diff)
 			MEMCPY_MACRO(stackptr, param, memsize)
@@ -425,6 +446,9 @@ cinv_status_t cinv_function_invoke(CInvContext *context,
 }
 
 void CDECL cinv_cbthunk(CInvCallback *cb) {
+	// NOTE: This function is problematic. It is not guaranteed the compiler
+	// won't overwrite registers it thinks are unused before the ARCH_SAVE_REGPARMS
+	// macro is executed.
 	long long int returnptr;
 	ArchRetValue retval;
 	void **parameters;
