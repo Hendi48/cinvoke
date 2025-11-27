@@ -655,7 +655,7 @@ void *marshal_param(lua_State *l, int typeindex, int argindex) {
 			if (lua_isnil(l, argindex))
 				*ptr = NULL;
 			else {
-				int arrlen = (int)lua_objlen(l, argindex);
+				int arrlen = (int)lua_rawlen(l, argindex);
 				int elsize = get_arrelement_size(l, typeindex);
 				*ptr = malloc(arrlen * elsize);
 				if (*ptr) {
@@ -801,7 +801,7 @@ void unmarshal_struct(lua_State *l, int typeindex, void *instance) {
 }
 void unmarshal_array(lua_State *l, int typeindex, void *value, int outindex) {
 	char *cptr = *(char **)value;
-	int arrlen = (int)lua_objlen(l, outindex), i;
+	int arrlen = (int)lua_rawlen(l, outindex), i;
 	int elsize = get_arrelement_size(l, typeindex);
 
 	for (i = 1; i <= arrlen; i++) {
@@ -828,9 +828,11 @@ struct CBStruct {
 int _ccallback_gc(lua_State *l) {
 	struct CBStruct *cb = touserdata(l, 1);
 
+	lua_pushglobaltable(l);
 	lua_pushinteger(l, cb->key);
 	lua_pushnil(l);
-	lua_settable(l, LUA_GLOBALSINDEX);
+	lua_settable(l, -3);
+	lua_pop(l,1);
 
 	if (cb->cb) {
 		cinv_callback_delete(cb->ctx, cb->cb);
@@ -850,8 +852,10 @@ void _ccallback_invoked(CInvFunction *f, void *parameters[],
 	int usertable, pindex, index, retindex;
 	int numargs, i;
 
+	lua_pushglobaltable(cb->l);
 	lua_pushinteger(cb->l, cb->key);
-	lua_gettable(cb->l, LUA_GLOBALSINDEX);
+	lua_gettable(cb->l, -2);
+	lua_remove(cb->l, -2);
 	usertable = lua_gettop(cb->l);
 	
 	if (lua_isnil(cb->l, usertable)) {
@@ -863,7 +867,7 @@ void _ccallback_invoked(CInvFunction *f, void *parameters[],
 
 	lua_getfield(cb->l, usertable, "params");
 	pindex = lua_gettop(cb->l);
-	numargs = (int)lua_objlen(cb->l, pindex);
+	numargs = (int)lua_rawlen(cb->l, pindex);
 
 	for (i = 0; i < numargs; i++) {
 		lua_pushinteger(cb->l, i + 1);
@@ -927,17 +931,20 @@ int _clibrary_new_callback(lua_State *l) {
 	cbs->key = time(NULL);
 
 	while (1) {
+		lua_pushglobaltable(l);
 		lua_pushinteger(l, cbs->key);
-		lua_gettable(l, LUA_GLOBALSINDEX);
+		lua_gettable(l, -2);
 		if (!lua_isnil(l, -1)) {
-			lua_pop(l, 1);
+			lua_pop(l, 2);
 			cbs->key++;
 			continue;
 		}
-		lua_pop(l, 1);
+		lua_pop(l, 2);
+		lua_pushglobaltable(l);
 		lua_pushinteger(l, cbs->key);
 		lua_pushvalue(l, retval);
-		lua_settable(l, LUA_GLOBALSINDEX);
+		lua_settable(l, -3);
+		lua_pop(l, 1);
 		break;
 	}
 
@@ -1044,7 +1051,7 @@ int _function_call(lua_State *l) {
 
 	lua_getfield(l, 1, "params");
 	pindex = lua_gettop(l);
-	numargs = (int)lua_objlen(l, pindex);
+	numargs = (int)lua_rawlen(l, pindex);
 	if (numargs > 0) {
 		parameters = malloc(numargs * sizeof(void*));
 		for (i = 0; i < numargs; i++) {
@@ -1322,7 +1329,7 @@ int _cinv_chararray_to_string(lua_State *l) {
 			lua_error(l);
 		}
 	} else {
-		len = lua_objlen(l, 1);
+		len = lua_rawlen(l, 1);
 	}
 	if (len == 0) {
 		lua_pushlstring(l, "", len);
