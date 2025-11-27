@@ -42,6 +42,10 @@ POSSIBILITY OF SUCH DAMAGE.
 #define DLLEXPORT
 #endif
 
+#if LUA_VERSION_NUM < 502
+#error "Lua 5.2 or higher is required!"
+#endif
+
 // stack reading functions, we define our own so we can specify
 // the exact semantics/errors we want
 void expected(lua_State *l, const char *exp, int index) {

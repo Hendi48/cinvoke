@@ -4,6 +4,7 @@ use strict;
 
 my $PREFIX = '/usr/local';
 my $TOOLCHAIN_PREFIX;
+my $EXTRA_INCLUDE;
 my $GCC = 'gcc';
 my @TARGETS = qw(Makefile lib/Makefile test/Makefile bindings/lua/Makefile bindings/java/Makefile);
 
@@ -16,7 +17,7 @@ my $platform = determine_platform();
 print "Using platform '$platform'\n";
 
 my $BUILDARCH = '-DARCH_GCC_' . $platform;
-my $CFLAGS = "-g -Wall -DCINVOKE_BUILD $BUILDARCH";
+my $CFLAGS = "-g -Wall -DCINVOKE_BUILD $BUILDARCH $EXTRA_INCLUDE";
 my $ARCH_HEADER = 'gcc_' . lc($platform) . '.h';
 my $DYNEXT;
 my $JNIDYNEXT;
@@ -158,11 +159,13 @@ sub parse_args {
 			exit;
 		} elsif ($arg =~ m/^--prefix=/) {
 			$PREFIX = substr($arg, 9);
+		} elsif ($arg =~ m/^--include=/) {
+			$EXTRA_INCLUDE = " -I" . substr($arg, 10);
 		} elsif ($arg =~ m/^--toolchain_prefix=/) {
 			$TOOLCHAIN_PREFIX = substr($arg, 19);
 		} else {
 			print <<EOF;
-usage: configure.pl [--prefix=<path>] [--toolchain_prefix=<path>]
+usage: configure.pl [--prefix=<path>] [--toolchain_prefix=<path>] [--include=<path>]
        configure.pl --distclean
 EOF
 			exit;
