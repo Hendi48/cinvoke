@@ -3,6 +3,8 @@ use IO::File;
 use strict;
 
 my $PREFIX = '/usr/local';
+my $TOOLCHAIN_PREFIX;
+my $GCC = 'gcc';
 my @TARGETS = qw(Makefile lib/Makefile test/Makefile bindings/lua/Makefile bindings/java/Makefile);
 
 parse_args();
@@ -63,6 +65,11 @@ if ($platform =~ m/_OSX$/) {
 	}
 	$BUILDSHARED = 'gcc -shared -o';
 	$CXXBUILDSHARED = 'g++ -shared -o';
+	if ($TOOLCHAIN_PREFIX) {
+		$BUILDSHARED = $TOOLCHAIN_PREFIX . $BUILDSHARED;
+		$CXXBUILDSHARED = $TOOLCHAIN_PREFIX . $CXXBUILDSHARED;
+		$GCC = $TOOLCHAIN_PREFIX . $GCC;
+	}
 	if ($SOLARIS) { $DYNCFLAGS = ''; }
 	else { $DYNCFLAGS = '-fpic'; }
 	$BUILDSTATIC = 'rm -f $(TARGET) && ar rs';
@@ -95,7 +102,7 @@ sub find_jni {
 sub determine_platform {
 	my $processor;
 	
-	my $gccout = `gcc -dumpmachine`;
+	my $gccout = `"$TOOLCHAIN_PREFIX"gcc -dumpmachine`;
 	if ($? != 0) { die "error executing gcc -dumpmachine: $!"; }
 	if ($gccout =~ m/i[3456]86/) {
 		$processor = 'X86';
@@ -158,9 +165,11 @@ sub parse_args {
 			exit;
 		} elsif ($arg =~ m/^--prefix=/) {
 			$PREFIX = substr($arg, 9);
+		} elsif ($arg =~ m/^--toolchain_prefix=/) {
+			$TOOLCHAIN_PREFIX = substr($arg, 19);
 		} else {
 			print <<EOF;
-usage: configure.pl [--prefix=<path>]
+usage: configure.pl [--prefix=<path>] [--toolchain_prefix=<path>]
        configure.pl --distclean
 EOF
 			exit;

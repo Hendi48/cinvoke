@@ -14,7 +14,7 @@ $(TARGET): $(OBJS)
 	[RANLIB] $(TARGET)
 
 .c.o:
-	gcc [CFLAGS] -c $< -o $@
+	[GCC] [CFLAGS] -c $< -o $@
 
 cinvoke.o: cinvoke.c cinvoke.h cinvoke-arch.h arch/[ARCH_HEADER] \
   cinvoke-private.h hashtable.h

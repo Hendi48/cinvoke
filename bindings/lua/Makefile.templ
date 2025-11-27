@@ -16,5 +16,5 @@ $(TARGET): $(OBJS)
 	[BUILDSHARED] $(TARGET) $(OBJS) -L../../lib -lcinvoke
 
 .c.o:
-	gcc [CFLAGS] [DYNCFLAGS] -I../../lib -c $< -o $@
+	[GCC] [CFLAGS] [DYNCFLAGS] -I../../lib -c $< -o $@
 
