@@ -1371,7 +1371,7 @@ int _cinv_ptr_to_string(lua_State *l) {
 		lua_error(l);
 	}
 	ptr = get_ptr_val(l, 1);
-	if (!lua_gettop(l) == 2) {
+	if (lua_gettop(l) == 2) {
 		len = (int)tointeger(l, 2);
 		if (len < 0) {
 			lua_pushstring(l, "invalid length parameter");
